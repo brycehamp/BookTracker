@@ -19,7 +19,7 @@ class Library:
             for b in self.books:
                 print(b.title)
 
-    def search_books(self, search_parameter):
+    def search_books(self, search_parameter): # returns the id of the first matching title in the library
         matching_titles: list[Book] = []
 
         for b in self.books:
@@ -31,31 +31,26 @@ class Library:
             return
         else:
             for b in matching_titles:
-                print(b.title)
+                print("Book: " + b.title)
+                print("Current Status: " + b.status)
+                print("Current Rating: " + str(b.rating) + "\n")
+
+            return matching_titles[0].id
 
     def load_books(self):
         self.books = self.database.get_all_books()
 
-    def update_book(self, title):
-        for book in self.books:
-            if book.title.lower() == title.lower(): 
-                print("Book: " + book.title)
-                print("Current Status: " + book.status)
-                print("Current Rating: " + str(book.rating) + "\n")
+    def update_book(self, title, new_status, new_rating):
+        id_of_book: int | None = self.search_books(title)
 
-                id: int | None = book.id
-
-                if id is None:
-                    raise ValueError("ID cannot be None when updating book.") 
- 
-                status = Book.validate_status(input("New Status: "))
-                rating = Book.validate_rating(input("New Rating: "))
-
-                self.database.update_book(id, status, rating)
-                self.load_books()
-                return
-
-        print("There are no books in the library with that title.")
+        if id_of_book is None: 
+            return
+        
+        self.database.update_book(id_of_book, new_status, new_rating)
+        self.load_books()
+        print("New Status: " + new_status)
+        print("New Rating: " + str(new_rating))
+        return
 
     def delete_book(self, title: str, author: str):
         deleted_book: list[tuple] = self.database.delete_book(title.title(), author.title())
@@ -66,6 +61,3 @@ class Library:
             return
         
         print("There are no books in the library with that title and by that author.")
-        
-
-
