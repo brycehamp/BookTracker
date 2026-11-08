@@ -19,38 +19,28 @@ class Library:
             for b in self.books:
                 print(b.title)
 
-    def search_books(self, search_parameter): # returns the id of the first matching title in the library
+    def search_books(self, search_parameter: str) -> list[Book]:
         matching_titles: list[Book] = []
 
         for b in self.books:
             if search_parameter.lower() in b.title.lower():
                 matching_titles.append(b)
 
-        if not matching_titles:
-            print("No books found matching that title.")
-            return
-        else:
-            for b in matching_titles:
-                print("Book: " + b.title)
-                print("Current Status: " + b.status)
-                print("Current Rating: " + str(b.rating) + "\n")
-
-            return matching_titles[0].id
+        return matching_titles
 
     def load_books(self):
         self.books = self.database.get_all_books()
 
-    def update_book(self, title, new_status, new_rating):
-        id_of_book: int | None = self.search_books(title)
+    def update_book(self, id: int, new_status: str, new_rating: float) -> bool:
+        changed_row: int = self.database.update_book(id, new_status, new_rating)
 
-        if id_of_book is None: 
-            return
-        
-        self.database.update_book(id_of_book, new_status, new_rating)
-        self.load_books()
-        print("New Status: " + new_status)
-        print("New Rating: " + str(new_rating))
-        return
+        if changed_row == 1:
+            self.load_books()
+            return True
+        else:
+            return False
+            
+
 
     def delete_book(self, title: str, author: str):
         deleted_book: list[tuple] = self.database.delete_book(title.title(), author.title())

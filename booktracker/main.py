@@ -13,8 +13,7 @@ def get_valid_status(status: str) -> str:
 def get_valid_rating(rating: str) -> float:
     while not Book.validate_rating(rating):
         rating = input("You have entered an invalid rating. Please choose a number between 0 and 5. Rating: ")
-    return float(rating)
-
+    return float(rating)    
 # endregion
 
 # region Execute
@@ -57,12 +56,40 @@ def main() -> None:
                 library.view_books()
 
             case 3:
-                library.search_books(input("Enter search parameters: "))
+                search_results: list[Book] = library.search_books(input("Enter search parameters: "))
+                if not search_results:
+                    print("No books match your search criteria.")
+                else:
+                    print ("Search Results:")
+                    for b in search_results:
+                        print(b.title)
 
             case 4:
-                library.update_book(input("Enter the title of the book you would like to update: "), 
-                                    get_valid_status(input("New Status: ")),
-                                    get_valid_rating(input("New Rating: ")))
+                temp_search_results: list[Book] = library.search_books(input("Search for the book you would like to update: "))
+
+                if not temp_search_results:
+                    print("No books match your search criteria.")
+                else:
+                    print ("Search Results. Note the ID for book updates:")
+                    for b in temp_search_results:
+                        print(f'ID: {b.id} | Title: {b.title} | Author: {b.author} | Status: {b.status} | Rating: {b.rating}')
+
+                    while True:
+                        try:
+                            book_id: int = int(input("Enter the ID of the book you would like to update: "))
+
+                            if not any(b.id == book_id for b in temp_search_results):
+                                print("An ID has been entered not belonging to one of the books from the search results. Please try again.")
+                                continue
+
+                            break
+                        except ValueError:
+                            print("ID must be an integer. Please try again.")
+
+                    if not library.update_book(book_id,
+                                                get_valid_status(input("New Status: ")),
+                                                get_valid_rating(input("New Rating: "))):
+                        print("Update failed. Please try again.")
 
             case 5:
                 library.delete_book(input("Enter the title of the book you would like to delete: "), 

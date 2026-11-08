@@ -41,7 +41,7 @@ class Database:
         connection.commit()
         connection.close()
 
-    def update_book(self, id: int, new_status: str, new_rating: float):
+    def update_book(self, id: int, new_status: str, new_rating: float) -> int:
         connection = sqlite3.connect(self.database_path)
         
         cursor = connection.cursor() 
@@ -54,8 +54,12 @@ class Database:
             (new_status, new_rating, id)
             )
 
+        row_count = cursor.rowcount
+
         connection.commit()
         connection.close()
+
+        return row_count
 
     def delete_book(self, title: str, author: str) -> list[tuple]:
         connection = sqlite3.connect(self.database_path)
