@@ -1,4 +1,5 @@
 # region Imports
+from pathlib import Path
 from book import Book
 from library import Library
 from database import Database
@@ -13,14 +14,24 @@ def get_valid_status(status: str) -> str:
 def get_valid_rating(rating: str) -> float:
     while not Book.validate_rating(rating):
         rating = input("You have entered an invalid rating. Please choose a number between 0 and 5. Rating: ")
-    return float(rating)    
+    return float(rating)
+
+def get_valid_id(id: str) -> int:
+    while not Book.validate_id(id):
+        id = input("You have entered an invalid ID. Please enter an integer: ")
+    return int(id)
+
+def print_book_details(list_of_books: list[Book]):
+    for b in list_of_books:
+        print(f'ID: {b.id} | Title: {b.title} | Author: {b.author} | Status: {b.status} | Rating: {b.rating}')
 # endregion
 
 # region Execute
 
 def main() -> None:
 
-    database = Database("booktracker/books.db")
+    database_path = Path(__file__).resolve().parent / "books.db"
+    database = Database(str(database_path))
     library = Library(database)
     
     # database must be initialized and books must be loaded before any input.
@@ -50,10 +61,16 @@ def main() -> None:
                                         genre,
                                         status,
                                         rating)
-                library.add_book(book)
+                
+                if not library.add_book(book):
+                    print("You attempted to add a duplicate of an existing book in the library.")
 
             case 2:
-                library.view_books()
+                list_of_books: list[Book] = library.view_books()
+                if not list_of_books:
+                    print("This library has no books.")
+                else:
+                    print_book_details(list_of_books)
 
             case 3:
                 search_results: list[Book] = library.search_books(input("Enter search parameters: "))
@@ -61,8 +78,7 @@ def main() -> None:
                     print("No books match your search criteria.")
                 else:
                     print ("Search Results:")
-                    for b in search_results:
-                        print(b.title)
+                    print_book_details(search_results)
 
             case 4:
                 temp_search_results: list[Book] = library.search_books(input("Search for the book you would like to update: "))
@@ -71,8 +87,7 @@ def main() -> None:
                     print("No books match your search criteria.")
                 else:
                     print ("Search Results. Note the ID for book updates:")
-                    for b in temp_search_results:
-                        print(f'ID: {b.id} | Title: {b.title} | Author: {b.author} | Status: {b.status} | Rating: {b.rating}')
+                    print_book_details(temp_search_results)
 
                     while True:
                         try:
@@ -92,8 +107,17 @@ def main() -> None:
                         print("Update failed. Please try again.")
 
             case 5:
-                library.delete_book(input("Enter the title of the book you would like to delete: "), 
-                                    input("Enter the author of the book you would like to delete: "))
+                deleted_book_title: str = input("Enter the title of the book you would like to delete: ")
+                deleted_book_author: str = input("Enter the author of the book you would like to delete: ")
+                deleted_book_id: int = get_valid_id(input("Enter the ID of the book you would like to delete: "))
+                deleted_book: list[tuple] = library.delete_book(deleted_book_title, deleted_book_author, deleted_book_id)
+
+                if len(deleted_book) == 1:
+                    print(f"\"{deleted_book[0][0]}\" by {deleted_book[0][1]} has been removed from the library.")
+                else:
+                    print("There are no books in the library matchiing the details you entered.")
+                    
+                    
 
             case 6:
                 break

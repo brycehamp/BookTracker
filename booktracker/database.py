@@ -18,7 +18,8 @@ class Database:
             genre TEXT NOT NULL,
             status TEXT NOT NULL,
             rating REAL NOT NULL,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(title, author)
             );
             """
             )
@@ -26,20 +27,24 @@ class Database:
         connection.commit()
         connection.close()
 
-    def insert_book(self, book: Book):
+    def insert_book(self, book: Book) -> bool:
         connection = sqlite3.connect(self.database_path)
         
         cursor = connection.cursor()
 
-        cursor.execute("""
-            INSERT INTO books (title, author, genre, status, rating)
-            VALUES (?,?,?,?,?)
-            """,
-            (book.title, book.author, book.genre, book.status, book.rating)
-            )
+        try:
+            cursor.execute("""
+                INSERT INTO books (title, author, genre, status, rating)
+                VALUES (?,?,?,?,?)
+                """,
+                (book.title, book.author, book.genre, book.status, book.rating)
+                )
+        except sqlite3.IntegrityError:
+            return False
 
         connection.commit()
         connection.close()
+        return True
 
     def update_book(self, id: int, new_status: str, new_rating: float) -> int:
         connection = sqlite3.connect(self.database_path)
@@ -61,7 +66,7 @@ class Database:
 
         return row_count
 
-    def delete_book(self, title: str, author: str) -> list[tuple]:
+    def delete_book(self, title: str, author: str, id: int) -> list[tuple]:
         connection = sqlite3.connect(self.database_path)
 
         cursor = connection.cursor()
@@ -70,9 +75,10 @@ class Database:
         DELETE FROM books
         WHERE title = ?
         AND author = ?
+        AND id = ?
         RETURNING title, author
         """,
-        (title, author)
+        (title, author, id)
         ).fetchall()
 
         connection.commit()
@@ -86,7 +92,12 @@ class Database:
         cursor = connection.cursor()
 
         cursor.execute("""
-            Select *
+            Select id,
+                    title,
+                    author,
+                    genre,
+                    status,
+                    rating
             From books
             """
             )

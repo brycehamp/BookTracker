@@ -1,23 +1,18 @@
 from book import Book
 from database import Database
 
-# TODO: make sure only one book with the same title and author can be in the library
-
 class Library:
     def __init__(self, database: Database):
         self.books = []
         self.database = database
 
-    def add_book(self, book):
-        self.database.insert_book(book)
+    def add_book(self, book: Book) -> bool:
+        successful_add: bool = self.database.insert_book(book)
         self.load_books()
+        return successful_add
 
-    def view_books(self):
-        if not self.books:
-            print("This library has no books.")
-        else:
-            for b in self.books:
-                print(b.title)
+    def view_books(self) -> list[Book]:
+        return self.books
 
     def search_books(self, search_parameter: str) -> list[Book]:
         matching_titles: list[Book] = []
@@ -39,15 +34,11 @@ class Library:
             return True
         else:
             return False
-            
 
-
-    def delete_book(self, title: str, author: str):
-        deleted_book: list[tuple] = self.database.delete_book(title.title(), author.title())
+    def delete_book(self, title: str, author: str, id: int) -> list[tuple]:
+        deleted_book: list[tuple] = self.database.delete_book(title.title(), author.title(), id)
 
         if len(deleted_book) == 1:
-            print(f"\"{deleted_book[0][0]}\" by {deleted_book[0][1]} has been removed from the library.")
             self.load_books()
-            return
         
-        print("There are no books in the library with that title and by that author.")
+        return deleted_book
