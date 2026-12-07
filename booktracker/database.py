@@ -39,11 +39,13 @@ class Database:
                 """,
                 (book.title, book.author, book.genre, book.status, book.rating)
                 )
+            connection.commit()
         except sqlite3.IntegrityError:
+            connection.rollback()
             return False
+        finally:
+            connection.close()
 
-        connection.commit()
-        connection.close()
         return True
 
     def update_book(self, id: int, new_status: str, new_rating: float) -> int:
@@ -66,19 +68,17 @@ class Database:
 
         return row_count
 
-    def delete_book(self, title: str, author: str, id: int) -> list[tuple]:
+    def delete_book(self, id: int) -> list[tuple]:
         connection = sqlite3.connect(self.database_path)
 
         cursor = connection.cursor()
 
         deleted_row = cursor.execute("""
         DELETE FROM books
-        WHERE title = ?
-        AND author = ?
-        AND id = ?
+        WHERE id = ?
         RETURNING title, author
         """,
-        (title, author, id)
+        (id,)
         ).fetchall()
 
         connection.commit()

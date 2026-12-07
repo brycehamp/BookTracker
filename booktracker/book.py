@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 class Book:
-    def __init__(self, title: str, author: str, genre: str, status: str, rating: float, id: int | None = None):
+    def __init__(self, title: str, author: str, genre: str, status: str, rating: float, book_id: int | None = None):
         self.title = title
         self.author = author
         self.genre = genre
         self.status = status
         self.rating = rating
-        self.id = id
+        self.book_id = book_id
 
     @staticmethod
     def create_book(title: str, author: str, genre: str, status: str, rating: float) -> Book:
@@ -39,7 +39,8 @@ class Book:
     def validate_id(id: str) -> bool:
         try:
             id_converted: int = int(id)
-            return True
+            
+            return id_converted > 0
         except (ValueError, TypeError):
             return False
         

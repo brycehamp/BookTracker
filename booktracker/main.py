@@ -21,9 +21,14 @@ def get_valid_id(id: str) -> int:
         id = input("You have entered an invalid ID. Please enter an integer: ")
     return int(id)
 
-def print_book_details(list_of_books: list[Book]):
+def print_book_details(list_of_books: list[Book]) -> None:
     for b in list_of_books:
-        print(f'ID: {b.id} | Title: {b.title} | Author: {b.author} | Status: {b.status} | Rating: {b.rating}')
+        print(f'ID: {b.book_id} | Title: {b.title} | Author: {b.author} | Genre: {b.genre} | Status: {b.status} | Rating: {b.rating}')
+
+def get_valid_text(text: str, selection: str) -> str:
+    while not text.strip():
+        text = input(f'You have entered an invalid {selection}. Please try again: ')
+    return text.strip()
 # endregion
 
 # region Execute
@@ -50,9 +55,9 @@ def main() -> None:
 
         match choice:
             case 1:
-                title: str = input("Title: ")
-                author: str = input("Author: ")
-                genre: str = input("Genre: ")
+                title: str = get_valid_text(input("Title: "), "title")
+                author: str = get_valid_text(input("Author: "), "author")
+                genre: str = get_valid_text(input("Genre: "), "genre")
                 status: str = get_valid_status(input("Status: "))
                 rating: float = get_valid_rating(input("Rating: "))
                 
@@ -93,7 +98,7 @@ def main() -> None:
                         try:
                             book_id: int = int(input("Enter the ID of the book you would like to update: "))
 
-                            if not any(b.id == book_id for b in temp_search_results):
+                            if not any(b.book_id == book_id for b in temp_search_results):
                                 print("An ID has been entered not belonging to one of the books from the search results. Please try again.")
                                 continue
 
@@ -107,17 +112,32 @@ def main() -> None:
                         print("Update failed. Please try again.")
 
             case 5:
-                deleted_book_title: str = input("Enter the title of the book you would like to delete: ")
-                deleted_book_author: str = input("Enter the author of the book you would like to delete: ")
-                deleted_book_id: int = get_valid_id(input("Enter the ID of the book you would like to delete: "))
-                deleted_book: list[tuple] = library.delete_book(deleted_book_title, deleted_book_author, deleted_book_id)
+                temp_search_results_del: list[Book] = library.search_books(input("Search for the book you would like to delete: "))
 
-                if len(deleted_book) == 1:
-                    print(f"\"{deleted_book[0][0]}\" by {deleted_book[0][1]} has been removed from the library.")
+                if not temp_search_results_del:
+                    print("No books match your search criteria.")
                 else:
-                    print("There are no books in the library matchiing the details you entered.")
-                    
-                    
+                    print ("Search Results. Note the ID for book deletion:")
+                    print_book_details(temp_search_results_del)
+                
+                    while True:
+                        try:
+                            deleted_book_id: int = get_valid_id(input("Enter the ID of the book you would like to delete: "))
+                            
+                            if not any(b.book_id == deleted_book_id for b in temp_search_results_del):
+                                print("An ID has been entered not belonging to one of the books from the search results. Please try again.")
+                                continue
+
+                            deleted_book: list[tuple] = library.delete_book(deleted_book_id)
+                            
+                            if len(deleted_book) == 1:
+                                print(f"\"{deleted_book[0][0]}\" by {deleted_book[0][1]} has been removed from the library.")
+
+                                break
+                            else:
+                                print("There are no books in the library matching the details you entered.")
+                        except ValueError:
+                            print("ID must be an integer. Please try again.")
 
             case 6:
                 break
@@ -127,5 +147,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
 # endregion

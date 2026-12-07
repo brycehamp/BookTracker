@@ -3,12 +3,15 @@ from database import Database
 
 class Library:
     def __init__(self, database: Database):
-        self.books = []
+        self.books: list[Book] = []
         self.database = database
 
     def add_book(self, book: Book) -> bool:
         successful_add: bool = self.database.insert_book(book)
-        self.load_books()
+
+        if successful_add:
+            self.load_books()
+
         return successful_add
 
     def view_books(self) -> list[Book]:
@@ -23,7 +26,7 @@ class Library:
 
         return matching_titles
 
-    def load_books(self):
+    def load_books(self) -> None:
         self.books = self.database.get_all_books()
 
     def update_book(self, id: int, new_status: str, new_rating: float) -> bool:
@@ -35,8 +38,8 @@ class Library:
         else:
             return False
 
-    def delete_book(self, title: str, author: str, id: int) -> list[tuple]:
-        deleted_book: list[tuple] = self.database.delete_book(title.title(), author.title(), id)
+    def delete_book(self, id: int) -> list[tuple]:
+        deleted_book: list[tuple] = self.database.delete_book(id)
 
         if len(deleted_book) == 1:
             self.load_books()
