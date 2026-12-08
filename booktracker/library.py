@@ -29,8 +29,8 @@ class Library:
     def load_books(self) -> None:
         self.books = self.database.get_all_books()
 
-    def update_book(self, id: int, new_status: str, new_rating: float) -> bool:
-        changed_row: int = self.database.update_book(id, new_status, new_rating)
+    def update_book(self, book_id: int, new_status: str, new_rating: float) -> bool:
+        changed_row: int = self.database.update_book(book_id, new_status, new_rating)
 
         if changed_row == 1:
             self.load_books()
@@ -38,8 +38,8 @@ class Library:
         else:
             return False
 
-    def delete_book(self, id: int) -> list[tuple]:
-        deleted_book: list[tuple] = self.database.delete_book(id)
+    def delete_book(self, book_id: int) -> list[tuple]:
+        deleted_book: list[tuple] = self.database.delete_book(book_id)
 
         if len(deleted_book) == 1:
             self.load_books()

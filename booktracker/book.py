@@ -36,9 +36,9 @@ class Book:
             return False
 
     @staticmethod
-    def validate_id(id: str) -> bool:
+    def validate_id(book_id: str) -> bool:
         try:
-            id_converted: int = int(id)
+            id_converted: int = int(book_id)
             
             return id_converted > 0
         except (ValueError, TypeError):
