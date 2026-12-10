@@ -1,3 +1,7 @@
 __pycache__/
 booktracker/books.db
 .pytest_cache/
+.vscode/
+.venv/
+.coverage
+htmlcov/

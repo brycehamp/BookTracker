@@ -9,7 +9,7 @@ from database import Database
 def get_valid_status(status: str) -> str:
     while not Book.validate_status(status):
         status = input("You have entered an invalid status. Please choose \"Want to Read\", \"Read\", or \"Reading.\" Status: ")
-    return status.capitalize()
+    return status.capitalize().strip()
 
 def get_valid_rating(rating: str) -> float:
     while not Book.validate_rating(rating):

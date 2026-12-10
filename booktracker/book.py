@@ -30,7 +30,7 @@ class Book:
     def validate_status(status: str) -> bool:
         status_options = ["want to read", "read", "reading"]
 
-        if status.lower() in status_options:
+        if status.lower().strip() in status_options:
             return True
         else:
             return False

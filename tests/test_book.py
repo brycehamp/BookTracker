@@ -1,71 +1,59 @@
 from book import Book
+import pytest
 
-def test_validate_rating_valid():
-    # Arrange
-    rating = "3.5"
+@pytest.mark.parametrize("rating, expected_result", 
+                         [
+                            ("3.5", True),
+                            ("0", True),
+                            ("5", True),
+                            (" 0.5 ", True),
+                            ("-1", False),
+                            ("6", False),
+                            ("-0.1", False),
+                            ("abc", False),
+                            ("", False)
+                         ])
+def test_validate_rating(rating: str, expected_result: bool) -> None:
+    
+    result: bool = Book.validate_rating(rating)
 
-    # Act
-    result = Book.validate_rating(rating)
+    assert result is expected_result
 
-    # Assert
-    assert result is True
+@pytest.mark.parametrize("status, expected_result", 
+                         [
+                            ("Read", True),
+                            ("Reading", True),
+                            ("Want to Read", True),
+                            ("read", True),
+                            ("ReAdInG", True),
+                            ("WANT TO READ", True),
+                            (" Read ", True),
+                            ("Currently Reading", False),
+                            ("abc", False),
+                            ("0", False),
+                            ("", False)
+                         ])
+def test_validate_status(status: str, expected_result: bool) -> None:
+    
+    result: bool = Book.validate_status(status)
 
-def test_min_rating_valid():
-    # Arrange
-    rating = "0"
+    assert result is expected_result
 
-    # Act
-    result = Book.validate_rating(rating)
+@pytest.mark.parametrize("book_id, expected_result", 
+                         [
+                            ("1", True),
+                            ("100", True),
+                            (" 5 ", True),
+                            ("001", True),
+                            ("0", False),
+                            ("-1", False),
+                            ("1.5", False),
+                            ("abc", False),
+                            ("1B6", False),
+                            ("", False)
+                         ])
+def test_validate_id(book_id: str, expected_result: bool) -> None:
+    
+    result: bool = Book.validate_id(book_id)
 
-    # Assert
-    assert result is True
-
-def test_max_rating_valid():
-    # Arrange
-    rating = "5"
-
-    # Act
-    result = Book.validate_rating(rating)
-
-    # Assert
-    assert result is True
-
-def test_below_min_rating_invalid():
-    # Arrange
-    rating = "-1"
-
-    # Act
-    result = Book.validate_rating(rating)
-
-    # Assert
-    assert result is False
-
-def test_above_max_rating_invalid():
-    # Arrange
-    rating = "6"
-
-    # Act
-    result = Book.validate_rating(rating)
-
-    # Assert
-    assert result is False
-
-def test_non_numeric_rating_invalid():
-    # Arrange
-    rating = "abc"
-
-    # Act
-    result = Book.validate_rating(rating)
-
-    # Assert
-    assert result is False
-
-def test_empty_rating_invalid():
-    # Arrange
-    rating = ""
-
-    # Act
-    result = Book.validate_rating(rating)
-
-    # Assert
-    assert result is False
+    assert result is expected_result
