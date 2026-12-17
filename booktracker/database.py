@@ -109,6 +109,8 @@ class Database:
                         status,
                         rating
                 From books
+
+                Order By id asc
                 """
                 )
 
