@@ -211,9 +211,11 @@ def test_delete_nonexistent_book(library: Library) -> None:
     assert library.add_book(book_one) is True
 
     library_books: list[Book] = library.view_books()
-    library_book: Book = library_books[0]
 
     assert len(library_books) == 1
+
+    library_book: Book = library_books[0]
+
     assert library_book.book_id is not None
 
     library_book_id: int = library_book.book_id
@@ -221,7 +223,7 @@ def test_delete_nonexistent_book(library: Library) -> None:
 
     assert library.delete_book(false_book_id_to_delete) == []
 
-    assert len(library_books) == 1
+    assert len(library.view_books()) == 1
 
     library.load_books()
 
